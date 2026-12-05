@@ -1,0 +1,76 @@
+<title>Motu Lagoon</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: the lagoon fills the frame; one small glass instrument panel sits bottom-left. Single committed look (dark glass over a bright scene). */
+:root{
+  color-scheme: dark;
+  --ink: #f3f7f6;
+  --ink-dim: #b9cdcc;
+  --glass: rgba(9, 32, 38, 0.56);
+  --glass-edge: rgba(190, 240, 235, 0.22);
+  --lagoon: #58e0cf;
+  --deep: #062a33;
+  --font-display: "Sora", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+html, body { height: 100%; }
+body { background: var(--deep); color: var(--ink); font-family: var(--font-display); overflow: hidden; }
+#stage { position: relative; height: 100%; overflow: hidden; }
+#view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; outline: none; }
+#view:active { cursor: grabbing; }
+#loading { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 14px; align-items: center; justify-content: center;
+  background: linear-gradient(#0d5563, var(--deep)); color: var(--ink); font-size: 15px; letter-spacing: .02em; transition: opacity 1.2s ease; text-align: center;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+#loading.done { opacity: 0; pointer-events: none; }
+#track { width: 180px; height: 2px; background: rgba(255,255,255,.18); overflow: hidden; }
+#bar { width: 100%; height: 100%; background: var(--lagoon); transform-origin: left; transform: scaleX(0); transition: transform .2s linear; }
+#panel { position: absolute; left: max(16px, env(safe-area-inset-left, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); width: min(292px, calc(100% - 32px));
+  background: var(--glass); border: 1px solid var(--glass-edge); border-radius: 14px; backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  padding: 14px 16px 14px; display: flex; flex-direction: column; gap: 12px; }
+#panel header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+#panel h1 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .04em; }
+#panel .where { font-family: var(--font-data); font-size: 10.5px; color: var(--ink-dim); white-space: nowrap; }
+#controls { display: flex; flex-direction: column; gap: 9px; }
+.row { display: grid; grid-template-columns: 62px 1fr 52px; align-items: center; gap: 10px; font-size: 12px; }
+.row label { color: var(--ink-dim); }
+.row output { font-family: var(--font-data); font-size: 11.5px; text-align: right; font-variant-numeric: tabular-nums; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; min-width: 0; height: 18px; background: transparent; margin: 0; }
+input[type=range]::-webkit-slider-runnable-track { height: 2px; background: rgba(255,255,255,.32); border-radius: 2px; }
+input[type=range]::-moz-range-track { height: 2px; background: rgba(255,255,255,.32); border-radius: 2px; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--lagoon); margin-top: -6px; border: 0; }
+input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--lagoon); border: 0; }
+input[type=range]:focus-visible, button:focus-visible { outline: 2px solid var(--lagoon); outline-offset: 3px; }
+.foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.hint { font-size: 10.5px; line-height: 1.45; color: var(--ink-dim); margin: 0; }
+button { font: inherit; font-size: 11.5px; color: var(--ink); background: rgba(255,255,255,.09); border: 1px solid var(--glass-edge); border-radius: 999px; padding: 6px 12px; cursor: pointer; white-space: nowrap; }
+button:hover { background: rgba(255,255,255,.18); }
+#toggle { padding: 4px 10px; }
+#panel.closed #controls, #panel.closed .foot { display: none; }
+@media (max-height: 520px) { #panel { padding: 10px 14px; gap: 8px; } #controls { gap: 4px; } .hint { display: none; } }
+</style>
+<div id="stage">
+  <canvas id="view" tabindex="0" aria-label="Simulated atoll beach. Drag to look around."></canvas>
+  <section id="panel" aria-label="Simulation controls">
+    <header>
+      <h1>Motu Lagoon</h1>
+      <span class="where">16°30′S 151°44′W</span>
+      <button id="toggle" type="button" aria-expanded="true" aria-controls="controls">Controls</button>
+    </header>
+    <div id="controls">
+      <div class="row"><label for="s-time">Sun</label><input id="s-time" type="range" min="5.9" max="18.1" step="0.05" value="10.25"><output id="o-time" for="s-time"></output></div>
+      <div class="row"><label for="s-waves">Swell</label><input id="s-waves" type="range" min="0.15" max="2.4" step="0.05" value="1"><output id="o-waves" for="s-waves"></output></div>
+      <div class="row"><label for="s-tide">Tide</label><input id="s-tide" type="range" min="-0.2" max="0.2" step="0.01" value="0"><output id="o-tide" for="s-tide"></output></div>
+      <div class="row"><label for="s-wind">Breeze</label><input id="s-wind" type="range" min="0.1" max="2" step="0.05" value="1"><output id="o-wind" for="s-wind"></output></div>
+    </div>
+    <div class="foot">
+      <p class="hint">Drag to look. Scroll, pinch or W A S D to walk. Q / E changes height.</p>
+      <button id="sound" type="button" aria-pressed="false">Sound off</button>
+    </div>
+  </section>
+  <div id="loading" role="status"><span>Letting the first sets roll in</span><div id="track"><div id="bar"></div></div></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script>
+/*__JS__*/
+</script>
